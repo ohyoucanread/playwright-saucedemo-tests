@@ -13,7 +13,7 @@ test("Locked out user", async ({ page }) => {
   );
 });
 
-test("Login test", async ({ page }) => {
+test("Successful Login test with standard user", async ({ page }) => {
   // Given a user on https://www.saucedemo.com/
   await page.goto("https://www.saucedemo.com/");
 
