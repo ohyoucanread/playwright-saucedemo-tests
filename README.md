@@ -14,6 +14,14 @@ End-to-end tests for the [Sauce Demo](https://www.saucedemo.com) web shop, writt
 
 Each test runs on Chromium, Firefox and WebKit.
 
+**Catalog** (`tests/catalog.spec.ts`)
+
+- The products page displays 6 products
+- Default sort is by name, A → Z
+- Sort by name, Z → A
+- Sort by price, low → high
+- Sort by price, high → low
+
 ## Prerequisites
 
 - [Node.js](https://nodejs.org) (tested with v26)
