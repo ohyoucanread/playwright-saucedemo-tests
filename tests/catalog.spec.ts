@@ -6,33 +6,26 @@ if (!envPasswordVariable) {
     "Missing SAUCE_Password create a .env file at the project root ",
   );
 }
-test("Catalog displays 6 products", async ({ page }) => {
+test.beforeEach(async ({ page }) => {
   // given a user on the website
   await page.goto("https://www.saucedemo.com/");
-  // When the user is loggedin
+  // and the user is logged in with standard_user
   await page.getByPlaceholder("Username").fill("standard_user");
   await page.getByPlaceholder("Password").fill(envPasswordVariable);
-  //
   await page.getByRole("button", { name: "Login" }).click();
-  // THen the user is redirected to the catalog page inventory.html
+  // and the user is redirected to the catalog page inventory.html
   await expect(page).toHaveURL(/inventory\.html/);
-  // and the catalog must be visible
+  // and the catalog is loaded with its 6 items
+  await expect(page.getByTestId("inventory-item")).toHaveCount(6);
+});
+test("Catalog displays 6 products", async ({ page }) => {
+  // then the catalog must be visible
   await expect(page.getByTestId("inventory-container")).toBeVisible();
   // and the catalog must include 6 items
   await expect(page.getByTestId("inventory-item")).toHaveCount(6);
 });
 
 test("check sort items A->Z ", async ({ page }) => {
-  // given a user on the website
-  await page.goto("https://www.saucedemo.com/");
-  // When the user is loggedin
-  await page.getByPlaceholder("Username").fill("standard_user");
-  await page.getByPlaceholder("Password").fill(envPasswordVariable);
-  await page.getByRole("button", { name: "Login" }).click();
-  // Then the user is redirected to the inventory page
-  await expect(page.getByTestId("inventory-container")).toBeVisible();
-  // And the number of items displayed is 6
-  await expect(page.getByTestId("inventory-item")).toHaveCount(6);
   // And sorting items for A to Z works is operational
   const containerProducts = await page
     .getByTestId("inventory-item-name")
@@ -44,16 +37,6 @@ test("check sort items A->Z ", async ({ page }) => {
 });
 
 test("check sort items Z->A ", async ({ page }) => {
-  // given a user on the website
-  await page.goto("https://www.saucedemo.com/");
-  // When the user is loggedin
-  await page.getByPlaceholder("Username").fill("standard_user");
-  await page.getByPlaceholder("Password").fill(envPasswordVariable);
-  await page.getByRole("button", { name: "Login" }).click();
-  // Then the user is redirected to the inventory page
-  await expect(page.getByTestId("inventory-container")).toBeVisible();
-  // And the number of items displayed is 6
-  await expect(page.getByTestId("inventory-item")).toHaveCount(6);
   // And sorting items for A to Z works is operational
   await page
     .getByTestId("product-sort-container")
@@ -69,14 +52,6 @@ test("check sort items Z->A ", async ({ page }) => {
 });
 
 test("check sort items by price low -> high", async ({ page }) => {
-  // given a user on the website
-  await page.goto("https://www.saucedemo.com/");
-  // When the user is loggedin
-  await page.getByPlaceholder("Username").fill("standard_user");
-  await page.getByPlaceholder("Password").fill(envPasswordVariable);
-  await page.getByRole("button", { name: "Login" }).click();
-  // Then the number of items displayed is 6
-  await expect(page.getByTestId("inventory-item")).toHaveCount(6);
   // When the user sorts by price, low to high
   await page
     .getByTestId("product-sort-container")
@@ -91,14 +66,6 @@ test("check sort items by price low -> high", async ({ page }) => {
 });
 
 test("check sort items by price high -> low", async ({ page }) => {
-  // given a user on the website
-  await page.goto("https://www.saucedemo.com/");
-  // When the user is loggedin
-  await page.getByPlaceholder("Username").fill("standard_user");
-  await page.getByPlaceholder("Password").fill(envPasswordVariable);
-  await page.getByRole("button", { name: "Login" }).click();
-  // Then the number of items displayed is 6
-  await expect(page.getByTestId("inventory-item")).toHaveCount(6);
   // When the user sorts by price, high to low
   await page
     .getByTestId("product-sort-container")
