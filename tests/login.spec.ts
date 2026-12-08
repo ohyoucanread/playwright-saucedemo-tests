@@ -7,9 +7,12 @@ if (!envPasswordVariable) {
     "Missing SAUCE_Password create a .env file at the project root ",
   );
 }
-test("Locked out user", async ({ page }) => {
+
+test.beforeEach(async ({ page }) => {
   // Given a user on the homepage
   await page.goto("https://www.saucedemo.com/");
+});
+test("Locked out user", async ({ page }) => {
   // when the user fill the lockedOutUser name and password
   await page.getByPlaceholder("Username").fill("locked_out_user");
   await page.getByPlaceholder("Password").fill(envPasswordVariable);
@@ -22,9 +25,6 @@ test("Locked out user", async ({ page }) => {
 });
 
 test("Successful Login test with standard user", async ({ page }) => {
-  // Given a user on https://www.saucedemo.com/
-  await page.goto("https://www.saucedemo.com/");
-
   // When The user Type his standard_user on the usernameField
   await page.getByPlaceholder("Username").fill("standard_user");
   // and the user type the secret_sauce on the password field
@@ -38,7 +38,6 @@ test("Successful Login test with standard user", async ({ page }) => {
 });
 
 test("wrong authentification message error", async ({ page }) => {
-  await page.goto("https://www.saucedemo.com/");
   // When the user Type his userName and password
   await page.getByPlaceholder("Username").fill("standard_user");
   await page.getByPlaceholder("Password").fill("secret_Dsauce");
@@ -53,8 +52,6 @@ test("wrong authentification message error", async ({ page }) => {
 });
 
 test("Empty username field", async ({ page }) => {
-  // Given a user on https://www.saucedemo.com/
-  await page.goto("https://www.saucedemo.com/");
   // When the user leaves the username field empty
   await page.getByPlaceholder("Username").fill("");
   // and the user types secret_sauce in the password field
@@ -68,8 +65,6 @@ test("Empty username field", async ({ page }) => {
 });
 
 test("Empty password field", async ({ page }) => {
-  // Given a user on https://www.saucedemo.com/
-  await page.goto("https://www.saucedemo.com/");
   // When the user types standard_user in the username field
   await page.getByPlaceholder("Username").fill("standard_user");
   // and the user leaves the password field empty
