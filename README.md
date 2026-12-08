@@ -22,6 +22,12 @@ Each test runs on Chromium, Firefox and WebKit.
 - Sort by price, low → high
 - Sort by price, high → low
 
+**Cart** (`tests/cart.spec.ts`)
+
+- Add one product: the cart badge shows 1
+- Add two products: the cart badge shows 2
+- Add then remove a product: the badge disappears and the "Add to cart" button is back
+
 ## Prerequisites
 
 - [Node.js](https://nodejs.org) (tested with v26)
