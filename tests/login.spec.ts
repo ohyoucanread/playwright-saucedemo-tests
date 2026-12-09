@@ -4,7 +4,7 @@ const envPasswordVariable = process.env.SAUCE_PASSWORD;
 
 if (!envPasswordVariable) {
   throw new Error(
-    "Missing SAUCE_Password create a .env file at the project root ",
+    "Missing SAUCE_PASSWORD create a .env file at the project root ",
   );
 }
 
@@ -34,7 +34,7 @@ test("Successful Login test with standard user", async ({ page }) => {
   // then  the user is redirected to /inventory.html page
   await expect(page).toHaveURL(/inventory\.html/);
   // And the product secondary header with products is displayed with the products images
-  await expect(page.getByText("Products")).toBeVisible();
+  await expect(page.getByText("Products", { exact: true })).toBeVisible();
 });
 
 test("wrong authentification message error", async ({ page }) => {
