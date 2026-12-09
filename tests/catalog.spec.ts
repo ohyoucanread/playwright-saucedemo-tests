@@ -3,9 +3,10 @@ import { test, expect } from "@playwright/test";
 const envPasswordVariable = process.env.SAUCE_PASSWORD;
 if (!envPasswordVariable) {
   throw new Error(
-    "Missing SAUCE_Password create a .env file at the project root ",
+    "Missing SAUCE_PASSWORD create a .env file at the project root ",
   );
 }
+
 test.beforeEach(async ({ page }) => {
   // given a user on the website
   await page.goto("https://www.saucedemo.com/");
@@ -15,9 +16,8 @@ test.beforeEach(async ({ page }) => {
   await page.getByRole("button", { name: "Login" }).click();
   // and the user is redirected to the catalog page inventory.html
   await expect(page).toHaveURL(/inventory\.html/);
-  // and the catalog is loaded with its 6 items
-  await expect(page.getByTestId("inventory-item")).toHaveCount(6);
 });
+
 test("Catalog displays 6 products", async ({ page }) => {
   // then the catalog must be visible
   await expect(page.getByTestId("inventory-container")).toBeVisible();
@@ -27,17 +27,20 @@ test("Catalog displays 6 products", async ({ page }) => {
 
 test("check sort items A->Z ", async ({ page }) => {
   // And sorting items for A to Z works is operational
+  await page
+    .getByTestId("product-sort-container")
+    .selectOption("Name (A to Z)");
   const containerProducts = await page
     .getByTestId("inventory-item-name")
     .allTextContents();
 
   const copyContainerProducts = [...containerProducts].sort();
   expect(containerProducts).toEqual(copyContainerProducts);
-  console.log(copyContainerProducts);
+  // console.log(copyContainerProducts);
 });
 
 test("check sort items Z->A ", async ({ page }) => {
-  // And sorting items for A to Z works is operational
+  // And sorting items for Z to A works is operational
   await page
     .getByTestId("product-sort-container")
     .selectOption("Name (Z to A)");
@@ -48,7 +51,7 @@ test("check sort items Z->A ", async ({ page }) => {
 
   const copyContainerProducts = [...containerProducts].sort().reverse();
   expect(containerProducts).toEqual(copyContainerProducts);
-  console.log(copyContainerProducts);
+  //   console.log(copyContainerProducts);
 });
 
 test("check sort items by price low -> high", async ({ page }) => {
