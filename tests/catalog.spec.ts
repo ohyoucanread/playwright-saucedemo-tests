@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-
+import { LoginPage } from "../pages/LoginPage";
 const envPasswordVariable = process.env.SAUCE_PASSWORD;
 if (!envPasswordVariable) {
   throw new Error(
@@ -8,12 +8,10 @@ if (!envPasswordVariable) {
 }
 
 test.beforeEach(async ({ page }) => {
-  // given a user on the website
-  await page.goto("https://www.saucedemo.com/");
-  // and the user is logged in with standard_user
-  await page.getByPlaceholder("Username").fill("standard_user");
-  await page.getByPlaceholder("Password").fill(envPasswordVariable);
-  await page.getByRole("button", { name: "Login" }).click();
+  // given a user connected to the store
+  const loginPage = new LoginPage(page);
+  await loginPage.goto();
+  await loginPage.login("standard_user", envPasswordVariable);
   // and the user is redirected to the catalog page inventory.html
   await expect(page).toHaveURL(/inventory\.html/);
 });

@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-
+import { LoginPage } from "../pages/LoginPage";
 const envPasswordVariable = process.env.SAUCE_PASSWORD;
 
 if (!envPasswordVariable) {
@@ -7,17 +7,15 @@ if (!envPasswordVariable) {
     "Missing SAUCE_PASSWORD create a .env file at the project root ",
   );
 }
+let loginPage: LoginPage;
 
 test.beforeEach(async ({ page }) => {
-  // Given a user on the homepage
-  await page.goto("https://www.saucedemo.com/");
+  loginPage = new LoginPage(page);
+  await loginPage.goto();
 });
 test("Locked out user", async ({ page }) => {
   // when the user fill the lockedOutUser name and password
-  await page.getByPlaceholder("Username").fill("locked_out_user");
-  await page.getByPlaceholder("Password").fill(envPasswordVariable);
-  // and the user clicks on the login button
-  await page.getByRole("button", { name: "Login" }).click();
+  await loginPage.login("locked_out_user", envPasswordVariable);
   // then an error message : Epic sadface: Sorry, this user has been locked out. must be displayed
   await expect(page.getByRole("alert")).toHaveText(
     "Epic sadface: Sorry, this user has been locked out.",
@@ -25,12 +23,8 @@ test("Locked out user", async ({ page }) => {
 });
 
 test("Successful Login test with standard user", async ({ page }) => {
-  // When The user Type his standard_user on the usernameField
-  await page.getByPlaceholder("Username").fill("standard_user");
-  // and the user type the secret_sauce on the password field
-  await page.getByPlaceholder("Password").fill(envPasswordVariable);
-  // and the user click on the login button
-  await page.getByRole("button", { name: "Login" }).click();
+  // when the user fill the lockedOutUser name and password
+  await loginPage.login("standard_user", envPasswordVariable);
   // then  the user is redirected to /inventory.html page
   await expect(page).toHaveURL(/inventory\.html/);
   // And the product secondary header with products is displayed with the products images
@@ -39,10 +33,7 @@ test("Successful Login test with standard user", async ({ page }) => {
 
 test("wrong authentification message error", async ({ page }) => {
   // When the user Type his userName and password
-  await page.getByPlaceholder("Username").fill("standard_user");
-  await page.getByPlaceholder("Password").fill("secret_Dsauce");
-  // And the user clicks on the login button
-  await page.getByRole("button", { name: "Login" }).click();
+  await loginPage.login("standard_user", "wrong_password");
   // Then a error message must be displayed
   await expect(page.getByRole("alert")).toHaveText(
     "Epic sadface: Username and password do not match any user in this service",
@@ -53,11 +44,7 @@ test("wrong authentification message error", async ({ page }) => {
 
 test("Empty username field", async ({ page }) => {
   // When the user leaves the username field empty
-  await page.getByPlaceholder("Username").fill("");
-  // and the user types secret_sauce in the password field
-  await page.getByPlaceholder("Password").fill(envPasswordVariable);
-  // and the user clicks on the login button
-  await page.getByRole("button", { name: "Login" }).click();
+  await loginPage.login("", envPasswordVariable);
   // Then the error message "Epic sadface: Username is required" is displayed
   await expect(page.getByRole("alert")).toHaveText(
     "Epic sadface: Username is required",
@@ -66,11 +53,8 @@ test("Empty username field", async ({ page }) => {
 
 test("Empty password field", async ({ page }) => {
   // When the user types standard_user in the username field
-  await page.getByPlaceholder("Username").fill("standard_user");
-  // and the user leaves the password field empty
-  await page.getByPlaceholder("Password").fill("");
+  await loginPage.login("standard_user", "");
   // and the user clicks on the login button
-  await page.getByRole("button", { name: "Login" }).click();
   // Then the error message "Epic sadface: Password is required" is displayed
   await expect(page.getByRole("alert")).toHaveText(
     "Epic sadface: Password is required",

@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { LoginPage } from "../pages/LoginPage";
 
 const envPasswordVariable = process.env.SAUCE_PASSWORD;
 if (!envPasswordVariable) {
@@ -9,11 +10,10 @@ if (!envPasswordVariable) {
 
 test.beforeEach(async ({ page }) => {
   // given a user connected to the store
-  await page.goto("https://www.saucedemo.com/");
+  const loginPage = new LoginPage(page);
+  await loginPage.goto();
+  await loginPage.login("standard_user", envPasswordVariable);
   // and the user is redirected to the inventory page
-  await page.getByPlaceholder("Username").fill("standard_user");
-  await page.getByPlaceholder("Password").fill(envPasswordVariable);
-  await page.getByRole("button", { name: "Login" }).click();
   await expect(page).toHaveURL(/inventory\.html/);
   await expect(page.getByText("Products", { exact: true })).toBeVisible();
 });
@@ -33,6 +33,7 @@ test("Add two products to the cart", async ({ page }) => {
   //then the cart picto displays 2 products in red
   await expect(page.getByTestId("shopping-cart-badge")).toHaveText("2");
 });
+
 test("Add a product to the cart and delete it ", async ({ page }) => {
   // When the user clicks on the add to cart button
   await page.getByTestId("add-to-cart-sauce-labs-backpack").click();
