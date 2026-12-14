@@ -1,5 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { LoginPage } from "../pages/LoginPage";
+import { InventoryPage } from "../pages/InventoryPage";
+
 const envPasswordVariable = process.env.SAUCE_PASSWORD;
 if (!envPasswordVariable) {
   throw new Error(
@@ -7,6 +9,7 @@ if (!envPasswordVariable) {
   );
 }
 
+let inventoryPage: InventoryPage;
 test.beforeEach(async ({ page }) => {
   // given a user connected to the store
   const loginPage = new LoginPage(page);
@@ -14,6 +17,7 @@ test.beforeEach(async ({ page }) => {
   await loginPage.login("standard_user", envPasswordVariable);
   // and the user is redirected to the catalog page inventory.html
   await expect(page).toHaveURL(/inventory\.html/);
+  inventoryPage = new InventoryPage(page);
 });
 
 test("Catalog displays 6 products", async ({ page }) => {
@@ -25,9 +29,7 @@ test("Catalog displays 6 products", async ({ page }) => {
 
 test("check sort items A->Z ", async ({ page }) => {
   // And sorting items for A to Z works is operational
-  await page
-    .getByTestId("product-sort-container")
-    .selectOption("Name (A to Z)");
+  await inventoryPage.sortBy("Name (A to Z)");
   const containerProducts = await page
     .getByTestId("inventory-item-name")
     .allTextContents();
@@ -39,9 +41,7 @@ test("check sort items A->Z ", async ({ page }) => {
 
 test("check sort items Z->A ", async ({ page }) => {
   // And sorting items for Z to A works is operational
-  await page
-    .getByTestId("product-sort-container")
-    .selectOption("Name (Z to A)");
+  await inventoryPage.sortBy("Name (Z to A)");
 
   const containerProducts = await page
     .getByTestId("inventory-item-name")
@@ -54,9 +54,7 @@ test("check sort items Z->A ", async ({ page }) => {
 
 test("check sort items by price low -> high", async ({ page }) => {
   // When the user sorts by price, low to high
-  await page
-    .getByTestId("product-sort-container")
-    .selectOption("Price (low to high)");
+  await inventoryPage.sortBy("Price (low to high)");
   // Then the prices are displayed in ascending order
   const priceTexts = await page
     .getByTestId("inventory-item-price")
@@ -68,9 +66,7 @@ test("check sort items by price low -> high", async ({ page }) => {
 
 test("check sort items by price high -> low", async ({ page }) => {
   // When the user sorts by price, high to low
-  await page
-    .getByTestId("product-sort-container")
-    .selectOption("Price (high to low)");
+  await inventoryPage.sortBy("Price (high to low)");
   // Then the prices are displayed in descending order
   const priceTexts = await page
     .getByTestId("inventory-item-price")
