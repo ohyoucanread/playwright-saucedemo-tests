@@ -60,4 +60,19 @@ test("Add a product to the cart and delete it ", async ({ page }) => {
   ).toBeVisible();
 });
 
-// test("Cart page displays the added products", async ({ page }) => {});
+test("Cart page displays the added products", async ({ page }) => {
+  // user connected to the store and on the inventory page : géré dans le beforeEach
+  // user will add two products to the cart
+  await inventoryPage.addProduct("Sauce Labs Backpack");
+  await inventoryPage.addProduct("Sauce Labs Bolt T-Shirt");
+
+  // user redirected to the cart
+  await page.getByTestId("shopping-cart-link").click();
+  await expect(page).toHaveURL(/cart\.html/);
+  // then the cart must display the two products added to the cart
+  await expect(page.getByTestId("shopping-cart-badge")).toHaveText("2");
+  await expect(page.getByTestId("inventory-item-name")).toHaveText([
+    "Sauce Labs Backpack",
+    "Sauce Labs Bolt T-Shirt",
+  ]);
+});
