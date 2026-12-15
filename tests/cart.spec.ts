@@ -1,7 +1,8 @@
 import { test, expect } from "@playwright/test";
 import { LoginPage } from "../pages/LoginPage";
-
+import { InventoryPage } from "../pages/InventoryPage";
 const envPasswordVariable = process.env.SAUCE_PASSWORD;
+let inventoryPage: InventoryPage;
 if (!envPasswordVariable) {
   throw new Error(
     "Missing SAUCE_PASSWORD create a .env file at the project root ",
@@ -16,27 +17,31 @@ test.beforeEach(async ({ page }) => {
   // and the user is redirected to the inventory page
   await expect(page).toHaveURL(/inventory\.html/);
   await expect(page.getByText("Products", { exact: true })).toBeVisible();
+  inventoryPage = new InventoryPage(page);
 });
 
 test("Add one product to the cart", async ({ page }) => {
   // When the user  clicks on the add to cart button
-  await page.getByTestId("add-to-cart-sauce-labs-backpack").click();
+
+  await inventoryPage.addProduct("Sauce Labs Backpack");
   //then the cart picto displays the number in red
   await expect(page.getByTestId("shopping-cart-badge")).toHaveText("1");
 });
 
 test("Add two products to the cart", async ({ page }) => {
   // When the user  clicks on the add to cart button of the first product
-  await page.getByTestId("add-to-cart-sauce-labs-backpack").click();
+
+  await inventoryPage.addProduct("Sauce Labs Backpack");
   // And the user  clicks on the add to cart button of the second product
-  await page.getByTestId("add-to-cart-sauce-labs-bolt-t-shirt").click();
+  await inventoryPage.addProduct("Sauce Labs Bolt T-Shirt");
   //then the cart picto displays 2 products in red
   await expect(page.getByTestId("shopping-cart-badge")).toHaveText("2");
 });
 
 test("Add a product to the cart and delete it ", async ({ page }) => {
   // When the user clicks on the add to cart button
-  await page.getByTestId("add-to-cart-sauce-labs-backpack").click();
+
+  await inventoryPage.addProduct("Sauce Labs Backpack");
   // then the add to cart button is replaced by the remove button
   await expect(
     page.getByTestId("add-to-cart-sauce-labs-backpack"),
