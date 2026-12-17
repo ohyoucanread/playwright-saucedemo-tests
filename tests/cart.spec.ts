@@ -1,8 +1,10 @@
 import { test, expect } from "@playwright/test";
 import { LoginPage } from "../pages/LoginPage";
 import { InventoryPage } from "../pages/InventoryPage";
+import { CartPage } from "../pages/CartPage";
 const envPasswordVariable = process.env.SAUCE_PASSWORD;
 let inventoryPage: InventoryPage;
+let cartPage: CartPage;
 if (!envPasswordVariable) {
   throw new Error(
     "Missing SAUCE_PASSWORD create a .env file at the project root ",
@@ -18,6 +20,7 @@ test.beforeEach(async ({ page }) => {
   await expect(page).toHaveURL(/inventory\.html/);
   await expect(page.getByText("Products", { exact: true })).toBeVisible();
   inventoryPage = new InventoryPage(page);
+  cartPage = new CartPage(page);
 });
 
 test("Add one product to the cart", async ({ page }) => {
@@ -40,7 +43,6 @@ test("Add two products to the cart", async ({ page }) => {
 
 test("Add a product to the cart and delete it ", async ({ page }) => {
   // When the user clicks on the add to cart button
-
   await inventoryPage.addProduct("Sauce Labs Backpack");
   // then the add to cart button is replaced by the remove button
   await expect(
@@ -65,13 +67,12 @@ test("Cart page displays the added products", async ({ page }) => {
   // user will add two products to the cart
   await inventoryPage.addProduct("Sauce Labs Backpack");
   await inventoryPage.addProduct("Sauce Labs Bolt T-Shirt");
-
   // user redirected to the cart
   await page.getByTestId("shopping-cart-link").click();
   await expect(page).toHaveURL(/cart\.html/);
   // then the cart must display the two products added to the cart
   await expect(page.getByTestId("shopping-cart-badge")).toHaveText("2");
-  await expect(page.getByTestId("inventory-item-name")).toHaveText([
+  await expect(cartPage.productName()).toHaveText([
     "Sauce Labs Backpack",
     "Sauce Labs Bolt T-Shirt",
   ]);
