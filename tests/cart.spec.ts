@@ -77,3 +77,19 @@ test("Cart page displays the added products", async ({ page }) => {
     "Sauce Labs Bolt T-Shirt",
   ]);
 });
+
+test("remove a product from the cart", async ({ page }) => {
+  // given a user with two products in the cart
+  await inventoryPage.addProduct("Sauce Labs Backpack");
+  await inventoryPage.addProduct("Sauce Labs Bolt T-Shirt");
+  // and the user is on the cart page
+  await page.getByTestId("shopping-cart-link").click();
+  await expect(page).toHaveURL(/cart\.html/);
+  await expect(page.getByTestId("shopping-cart-badge")).toHaveText("2");
+  // when the user clicks on the remove button of the backpack
+  await page.getByTestId("remove-sauce-labs-backpack").click();
+  // then the cart badge displays 1
+  await expect(page.getByTestId("shopping-cart-badge")).toHaveText("1");
+  // and only the Bolt T-Shirt remains in the cart
+  await expect(cartPage.productName()).toHaveText(["Sauce Labs Bolt T-Shirt"]);
+});
