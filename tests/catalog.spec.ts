@@ -33,7 +33,6 @@ test("check sort items A->Z ", async ({ page }) => {
   const containerProducts = await page
     .getByTestId("inventory-item-name")
     .allTextContents();
-
   const copyContainerProducts = [...containerProducts].sort();
   expect(containerProducts).toEqual(copyContainerProducts);
   // console.log(copyContainerProducts);
@@ -42,11 +41,9 @@ test("check sort items A->Z ", async ({ page }) => {
 test("check sort items Z->A ", async ({ page }) => {
   // And sorting items for Z to A works is operational
   await inventoryPage.sortBy("Name (Z to A)");
-
   const containerProducts = await page
     .getByTestId("inventory-item-name")
     .allTextContents();
-
   const copyContainerProducts = [...containerProducts].sort().reverse();
   expect(containerProducts).toEqual(copyContainerProducts);
   //   console.log(copyContainerProducts);
